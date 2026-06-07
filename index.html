@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYSTEM // Fitness Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     CSS VARIABLES & RESET
+  ============================================================ */
+  :root {
+    --bg-void:       #050508;
+    --bg-deep:       #08090f;
+    --bg-surface:    #0d0e1a;
+    --bg-panel:      #10121f;
+    --bg-card:       #141728;
+    --bg-hover:      #1a1f38;
+
+    --border:        #1e2240;
+    --border-bright: #2a3060;
+    --border-glow:   #00c8ff;
+
+    --cyan:          #00c8ff;
+    --cyan-dim:      #0090bb;
+    --cyan-faint:    #003344;
+    --cyan-glow:     rgba(0, 200, 255, 0.15);
+    --cyan-glow-lg:  rgba(0, 200, 255, 0.06);
+
+    --gold:          #ffd060;
+    --gold-dim:      #b8902a;
+    --green:         #00ff99;
+    --red:           #ff3860;
+    --purple:        #9b5de5;
+
+    --text-primary:  #e8eeff;
+    --text-secondary:#8892b0;
+    --text-muted:    #4a5270;
+    --text-label:    #00c8ff;
+
+    --font-display:  'Orbitron', monospace;
+    --font-ui:       'Rajdhani', sans-serif;
+    --font-mono:     'Share Tech Mono', monospace;
+
+    --radius:        4px;
+    --transition:    0.2s ease;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-void);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--cyan-dim); }
+
+  /* ============================================================
+     BACKGROUND GRID OVERLAY
+  ============================================================ */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,200,255,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* ============================================================
+     LAYOUT WRAPPER
+  ============================================================ */
+  #app {
+    position: relative; z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* ============================================================
+     HEADER / SYSTEM BANNER
+  ============================================================ */
+  header {
+    padding: 32px 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  header::after {
+    content: '';
+    position: absolute; bottom: -1px; left: 0;
+    width: 200px; height: 1px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+  }
+
+  .header-left .system-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--cyan);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    opacity: 0.7;
+  }
+
+  .header-left h1 {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 4vw, 36px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--text-primary);
+    text-shadow: 0 0 30px rgba(0,200,255,0.4);
+    line-height: 1;
+  }
+
+  .header-left h1 span { color: var(--cyan); }
+
+  .header-right {
+    text-align: right;
+  }
+
+  #header-date {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+  }
+
+  #header-reset-btn {
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--red);
+    background: none;
+    border: 1px solid rgba(255,56,96,0.3);
+    padding: 4px 10px;
+    cursor: pointer;
+    border-radius: var(--radius);
+    letter-spacing: 1px;
+    transition: var(--transition);
+  }
+  #header-reset-btn:hover {
+    background: rgba(255,56,96,0.1);
+    border-color: var(--red);
+  }
+
+  /* ============================================================
+     GRID LAYOUT
+  ============================================================ */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .left-col { display: flex; flex-direction: column; gap: 20px; }
+  .right-col { display: flex; flex-direction: column; gap: 20px; }
+
+  /* ============================================================
+     PANEL COMPONENT
+  ============================================================ */
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--cyan), var(--purple), transparent);
+    opacity: 0.5;
+  }
+
+  .panel-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .panel-header .panel-icon {
+    width: 6px; height: 6px;
+    background: var(--cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--cyan);
+    flex-shrink: 0;
+  }
+
+  .panel-header h2 {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-label);
+  }
+
+  .panel-header .panel-sub {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  .panel-body { padding: 18px; }
+
+  /* ============================================================
+     HUNTER PROFILE CARD
+  ============================================================ */
+  .profile-card .panel-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 24px 18px;
+  }
+
+  .avatar-ring {
+    position: relative;
+    width: 90px; height: 90px;
+  }
+
+  .avatar-ring svg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .avatar-ring .ring-bg { fill: none; stroke: var(--border-bright); stroke-width: 3; }
+  .avatar-ring .ring-fill {
+    fill: none;
+    stroke: var(--cyan);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 251;
+    stroke-dashoffset: 251;
+    transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1);
+    filter: drop-shadow(0 0 4px var(--cyan));
+  }
+
+  .avatar-inner {
+    position: absolute; inset: 8px;
+    background: var(--bg-deep);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: 0 0 20px var(--cyan);
+    border: 1px solid var(--border-bright);
+  }
+
+  .profile-rank {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .profile-name {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-primary);
+    text-align: center;
+  }
+
+  .profile-class {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: -8px;
+  }
+
+  /* ── Level & XP ── */
+  .level-block {
+    width: 100%;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+
+  .level-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .level-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+  }
+
+  .level-value {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: 0 0 20px rgba(0,200,255,0.5);
+    line-height: 1;
+  }
+
+  .xp-label-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .xp-label-row span {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  .xp-label-row .xp-current { color: var(--cyan); }
+
+  .xp-bar-track {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-void);
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .xp-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan-dim), var(--cyan));
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 0 8px var(--cyan);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .xp-bar-fill::after {
+    content: '';
+    position: absolute; top: 0; bottom: 0;
+    width: 40px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: xp-shimmer 2s infinite;
+  }
+
+  @keyframes xp-shimmer {
+    0%   { left: -40px; }
+    100% { left: calc(100% + 40px); }
+  }
+
+  /* ── Stat Points Badge ── */
+  .stat-points-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, rgba(155,93,229,0.15), rgba(0,200,255,0.08));
+    border: 1px solid rgba(155,93,229,0.4);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    width: 100%;
+  }
+
+  .stat-points-badge .sp-icon {
+    font-size: 16px;
+  }
+
+  .stat-points-badge .sp-text {
+    flex: 1;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  .stat-points-badge .sp-count {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--purple);
+    text-shadow: 0 0 10px rgba(155,93,229,0.6);
+  }
+
+  /* ============================================================
+     STATS PANEL
+  ============================================================ */
+  .stat-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .stat-row:last-child { border-bottom: none; }
+
+  .stat-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+
+  .stat-info { flex: 1; min-width: 0; }
+
+  .stat-name {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .stat-bar-track {
+    height: 4px;
+    background: var(--bg-void);
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .stat-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  .stat-value-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .stat-val {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    min-width: 28px;
+    text-align: right;
+  }
+
+  .stat-btn {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--border-bright);
+    background: var(--bg-deep);
+    color: var(--cyan);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    line-height: 1;
+  }
+
+  .stat-btn:hover:not(:disabled) {
+    background: var(--cyan-faint);
+    border-color: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan-glow);
+  }
+
+  .stat-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* Stat-specific colors */
+  .stat-strength .stat-bar-fill  { background: linear-gradient(90deg, #ff6030, #ff8050); box-shadow: 0 0 4px rgba(255,80,40,0.5); }
+  .stat-agility  .stat-bar-fill  { background: linear-gradient(90deg, var(--cyan-dim), var(--cyan)); box-shadow: 0 0 4px var(--cyan-glow); }
+  .stat-stamina  .stat-bar-fill  { background: linear-gradient(90deg, #00b86b, var(--green)); box-shadow: 0 0 4px rgba(0,255,120,0.4); }
+  .stat-strength .stat-val       { color: #ff8050; }
+  .stat-agility  .stat-val       { color: var(--cyan); }
+  .stat-stamina  .stat-val       { color: var(--green); }
+
+  /* ============================================================
+     QUEST PANEL
+  ============================================================ */
+  .quest-header-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .quest-header-info .qh-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+    animation: pulse 2s infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .quest-header-info p {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+    line-height: 1.5;
+  }
+
+  /* ── Quest Item ── */
+  .quest-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    transition: border-color var(--transition), background var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quest-item::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--border-bright);
+    transition: background var(--transition), box-shadow var(--transition);
+  }
+
+  .quest-item.completed { border-color: rgba(0,200,255,0.3); background: rgba(0,200,255,0.04); }
+  .quest-item.completed::before { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+  .quest-item:hover { border-color: var(--border-bright); }
+
+  .quest-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .quest-checkbox {
+    width: 20px; height: 20px;
+    border: 1px solid var(--border-bright);
+    border-radius: 2px;
+    background: var(--bg-deep);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: var(--transition);
+  }
+
+  .quest-checkbox:hover { border-color: var(--cyan); background: var(--cyan-faint); }
+
+  .quest-checkbox.checked {
+    background: var(--cyan);
+    border-color: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+  }
+
+  .quest-checkbox.checked::after { content: '✓'; color: var(--bg-void); font-size: 12px; font-weight: 700; }
+
+  .quest-info { flex: 1; }
+
+  .quest-name {
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+
+  .quest-item.completed .quest-name { color: var(--cyan); }
+
+  .quest-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  .quest-xp-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--gold);
+    background: rgba(255,208,96,0.08);
+    border: 1px solid rgba(255,208,96,0.25);
+    border-radius: var(--radius);
+    padding: 3px 8px;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  /* ── Progress Input Row ── */
+  .quest-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .quest-track {
+    flex: 1;
+    height: 6px;
+    background: var(--bg-void);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .quest-track-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan-dim), var(--cyan));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 6px var(--cyan);
+  }
+
+  .quest-item.completed .quest-track-fill { background: linear-gradient(90deg, var(--cyan), var(--green)); }
+
+  .quest-input-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .quest-input {
+    width: 58px;
+    background: var(--bg-void);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 4px 8px;
+    text-align: center;
+    transition: var(--transition);
+    -moz-appearance: textfield;
+  }
+
+  .quest-input::-webkit-inner-spin-button,
+  .quest-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .quest-input:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan-glow);
+  }
+
+  .quest-input-sep {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .quest-target {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ── All Done Banner ── */
+  #all-done-banner {
+    display: none;
+    text-align: center;
+    padding: 16px;
+    background: linear-gradient(135deg, rgba(0,200,255,0.08), rgba(0,255,153,0.08));
+    border: 1px solid rgba(0,200,255,0.3);
+    border-radius: var(--radius);
+    margin-top: 10px;
+  }
+
+  #all-done-banner p {
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-shadow: 0 0 10px var(--cyan);
+  }
+
+  /* ============================================================
+     ACTIVITY LOG
+  ============================================================ */
+  .log-list {
+    max-height: 160px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .log-entry {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 6px 10px;
+    background: var(--bg-deep);
+    border-radius: var(--radius);
+    border-left: 2px solid var(--border-bright);
+    animation: log-slide 0.3s ease;
+  }
+
+  @keyframes log-slide {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .log-entry.xp   { border-left-color: var(--gold); }
+  .log-entry.lvl  { border-left-color: var(--purple); }
+  .log-entry.stat { border-left-color: var(--cyan); }
+  .log-entry.reset { border-left-color: var(--red); }
+
+  .log-time { color: var(--text-muted); flex-shrink: 0; }
+  .log-msg  { color: var(--text-secondary); }
+  .log-val  { margin-left: auto; color: var(--gold); flex-shrink: 0; }
+
+  .log-entry.lvl  .log-msg { color: var(--purple); }
+  .log-entry.stat .log-val { color: var(--cyan); }
+
+  /* ============================================================
+     DAILY RESET COUNTDOWN
+  ============================================================ */
+  .countdown-block {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .countdown-block .cd-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+  }
+
+  #countdown-timer {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(0,200,255,0.4);
+  }
+
+  /* ============================================================
+     LEVEL-UP MODAL
+  ============================================================ */
+  #levelup-modal {
+    display: none;
+    position: fixed; inset: 0; z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #levelup-modal.active { display: flex; }
+
+  .modal-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(4px);
+    animation: fade-in 0.3s ease;
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .modal-box {
+    position: relative;
+    background: var(--bg-panel);
+    border: 1px solid var(--cyan);
+    border-radius: var(--radius);
+    padding: 40px 48px;
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 0 60px rgba(0,200,255,0.3), 0 0 120px rgba(0,200,255,0.1);
+    animation: modal-zoom 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes modal-zoom {
+    from { opacity: 0; transform: scale(0.7); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* Scan-line overlay on modal */
+  .modal-box::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,200,255,0.02) 2px,
+      rgba(0,200,255,0.02) 4px
+    );
+    pointer-events: none;
+    border-radius: var(--radius);
+  }
+
+  .modal-alert {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: 4px;
+    margin-bottom: 16px;
+    animation: flicker 0.1s 3;
+  }
+
+  @keyframes flicker {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: 0 0 40px var(--cyan), 0 0 80px rgba(0,200,255,0.3);
+    letter-spacing: 4px;
+    line-height: 1;
+    margin-bottom: 8px;
+    animation: glow-pulse 1s ease infinite alternate;
+  }
+
+  @keyframes glow-pulse {
+    from { text-shadow: 0 0 20px var(--cyan), 0 0 40px rgba(0,200,255,0.3); }
+    to   { text-shadow: 0 0 40px var(--cyan), 0 0 80px rgba(0,200,255,0.5), 0 0 120px rgba(0,200,255,0.2); }
+  }
+
+  .modal-subtitle {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .modal-new-level {
+    font-family: var(--font-display);
+    font-size: 80px;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(255,208,96,0.6);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .modal-rewards {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin: 16px 0 24px;
+  }
+
+  .modal-reward {
+    text-align: center;
+  }
+
+  .modal-reward .r-val {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--purple);
+    text-shadow: 0 0 10px rgba(155,93,229,0.5);
+  }
+
+  .modal-reward .r-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .modal-close {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--bg-void);
+    background: var(--cyan);
+    border: none;
+    padding: 12px 32px;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: var(--transition);
+    box-shadow: 0 0 20px rgba(0,200,255,0.4);
+  }
+
+  .modal-close:hover {
+    background: #40d8ff;
+    box-shadow: 0 0 30px rgba(0,200,255,0.6);
+  }
+
+  /* ============================================================
+     PARTICLE CANVAS
+  ============================================================ */
+  #particle-canvas {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    display: none;
+  }
+
+  /* ============================================================
+     FOOTER
+  ============================================================ */
+  footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Particle canvas for level-up effect -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ============================================================
+     LEVEL UP MODAL
+============================================================ -->
+<div id="levelup-modal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" id="modal-backdrop"></div>
+  <div class="modal-box">
+    <div class="modal-alert">⚠ SYSTEM NOTIFICATION ⚠</div>
+    <div class="modal-title">LEVEL</div>
+    <div class="modal-subtitle">UP</div>
+    <div class="modal-new-level" id="modal-level-num">—</div>
+    <div class="modal-rewards">
+      <div class="modal-reward">
+        <div class="r-val" id="modal-sp">+2</div>
+        <div class="r-label">Stat Points</div>
+      </div>
+    </div>
+    <button class="modal-close" id="modal-close-btn">CONFIRM</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     APP ROOT
+============================================================ -->
+<div id="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <div class="system-tag">// SYSTEM ONLINE //</div>
+      <h1>HUNTER <span>SYSTEM</span></h1>
+    </div>
+    <div class="header-right">
+      <div id="header-date">—</div>
+      <button id="header-reset-btn" title="Reset today's quest progress">RESET DAY</button>
+    </div>
+  </header>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- ========== LEFT COLUMN ========== -->
+    <div class="left-col">
+
+      <!-- Profile Card -->
+      <div class="panel profile-card">
+        <div class="panel-header">
+          <div class="panel-icon"></div>
+          <h2>Hunter Profile</h2>
+        </div>
+        <div class="panel-body">
+          <div class="avatar-ring">
+            <svg viewBox="0 0 90 90">
+              <circle class="ring-bg"   cx="45" cy="45" r="40"/>
+              <circle class="ring-fill" cx="45" cy="45" r="40" id="xp-ring"/>
+            </svg>
+            <div class="avatar-inner" id="avatar-level">1</div>
+          </div>
+          <div class="profile-rank" id="profile-rank">E-RANK HUNTER</div>
+          <div class="profile-name">SUNG JIN-WOO</div>
+          <div class="profile-class">Shadow Monarch</div>
+          <!-- Level + XP -->
+          <div class="level-block">
+            <div class="level-row">
+              <span class="level-label">LEVEL</span>
+              <span class="level-value" id="level-display">1</span>
+            </div>
+            <div class="xp-label-row">
+              <span>EXP</span>
+              <span class="xp-current"><span id="xp-current">0</span> / <span id="xp-needed">100</span></span>
+            </div>
+            <div class="xp-bar-track">
+              <div class="xp-bar-fill" id="xp-bar" style="width:0%"></div>
+            </div>
+          </div>
+          <!-- Stat Points -->
+          <div class="stat-points-badge">
+            <span class="sp-icon">✦</span>
+            <span class="sp-text">STAT POINTS</span>
+            <span class="sp-count" id="sp-display">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-icon"></div>
+          <h2>Attributes</h2>
+          <span class="panel-sub" id="sp-left-label">0 pts left</span>
+        </div>
+        <div class="panel-body">
+
+          <div class="stat-row stat-strength" id="stat-strength-row">
+            <span class="stat-icon">⚔️</span>
+            <div class="stat-info">
+              <span class="stat-name">Strength</span>
+              <div class="stat-bar-track">
+                <div class="stat-bar-fill" id="str-bar" style="width:10%"></div>
+              </div>
+            </div>
+            <div class="stat-value-group">
+              <button class="stat-btn" id="str-minus" title="Remove point" disabled>−</button>
+              <span class="stat-val" id="str-val">1</span>
+              <button class="stat-btn" id="str-plus" title="Add point">+</button>
+            </div>
+          </div>
+
+          <div class="stat-row stat-agility" id="stat-agility-row">
+            <span class="stat-icon">💨</span>
+            <div class="stat-info">
+              <span class="stat-name">Agility</span>
+              <div class="stat-bar-track">
+                <div class="stat-bar-fill" id="agi-bar" style="width:10%"></div>
+              </div>
+            </div>
+            <div class="stat-value-group">
+              <button class="stat-btn" id="agi-minus" title="Remove point" disabled>−</button>
+              <span class="stat-val" id="agi-val">1</span>
+              <button class="stat-btn" id="agi-plus" title="Add point">+</button>
+            </div>
+          </div>
+
+          <div class="stat-row stat-stamina" id="stat-stamina-row">
+            <span class="stat-icon">🛡️</span>
+            <div class="stat-info">
+              <span class="stat-name">Stamina</span>
+              <div class="stat-bar-track">
+                <div class="stat-bar-fill" id="sta-bar" style="width:10%"></div>
+              </div>
+            </div>
+            <div class="stat-value-group">
+              <button class="stat-btn" id="sta-minus" title="Remove point" disabled>−</button>
+              <span class="stat-val" id="sta-val">1</span>
+              <button class="stat-btn" id="sta-plus" title="Add point">+</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Countdown to Reset -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-icon"></div>
+          <h2>Daily Reset</h2>
+        </div>
+        <div class="panel-body" style="padding:12px 18px;">
+          <div class="countdown-block">
+            <span class="cd-label">RESETS IN</span>
+            <span id="countdown-timer">00:00:00</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /left-col -->
+
+    <!-- ========== RIGHT COLUMN ========== -->
+    <div class="right-col">
+
+      <!-- Daily Quests -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-icon"></div>
+          <h2>Daily Quests</h2>
+          <span class="panel-sub" id="quest-count-label">0 / 0</span>
+        </div>
+        <div class="panel-body">
+          <div class="quest-header-info">
+            <div class="qh-dot"></div>
+            <p>Complete daily physical conditioning requirements<br>assigned by the System. XP awarded on completion.</p>
+          </div>
+          <!-- Quest items injected by JS -->
+          <div id="quest-list"></div>
+          <div id="all-done-banner"><p>✦ ALL QUESTS COMPLETE — DAILY CONDITIONING ACHIEVED ✦</p></div>
+        </div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-icon"></div>
+          <h2>Activity Log</h2>
+          <span class="panel-sub" id="log-count">0 entries</span>
+        </div>
+        <div class="panel-body" style="padding:12px 18px;">
+          <div class="log-list" id="log-list">
+            <div class="log-entry">
+              <span class="log-time">--:--</span>
+              <span class="log-msg">System initialised. Awaiting hunter activity.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /right-col -->
+
+  </div><!-- /main-grid -->
+
+  <footer>// HUNTER SYSTEM v1.0 // POWERED BY DAILY DISCIPLINE //</footer>
+
+</div><!-- /#app -->
+
+<script>
+/* ================================================================
+   HUNTER FITNESS SYSTEM — JavaScript Core
+   ================================================================ */
+
+/* ── Constants ── */
+const XP_BASE      = 100;   // XP needed for level 1→2
+const XP_SCALE     = 1.15;  // multiplier per level
+const SP_PER_LEVEL = 2;     // stat points awarded on level-up
+const STAT_MAX     = 99;
+const STAT_BAR_MAX = 60;    // soft visual cap for bar fill
+
+const RANKS = [
+  { min: 1,  max: 9,  name: 'E-RANK HUNTER' },
+  { min: 10, max: 19, name: 'D-RANK HUNTER' },
+  { min: 20, max: 29, name: 'C-RANK HUNTER' },
+  { min: 30, max: 39, name: 'B-RANK HUNTER' },
+  { min: 40, max: 59, name: 'A-RANK HUNTER' },
+  { min: 60, max: 79, name: 'S-RANK HUNTER' },
+  { min: 80, max: 99, name: 'NATIONAL LEVEL HUNTER' },
+  { min: 100, max: Infinity, name: '✦ SHADOW MONARCH ✦' },
+];
+
+/* ── Quest Definitions ── */
+const QUEST_DEFS = [
+  { id: 'pushups',  name: 'Push-ups',   target: 100, unit: 'reps', xp: 30, icon: '💪' },
+  { id: 'situps',   name: 'Sit-ups',    target: 100, unit: 'reps', xp: 25, icon: '🔥' },
+  { id: 'squats',   name: 'Squats',     target: 100, unit: 'reps', xp: 30, icon: '🦵' },
+  { id: 'pullups',  name: 'Pull-ups',   target: 20,  unit: 'reps', xp: 40, icon: '🏋️' },
+  { id: 'plank',    name: 'Plank',      target: 5,   unit: 'mins', xp: 20, icon: '⚡' },
+  { id: 'run',      name: '10km Run',   target: 10,  unit: 'km',   xp: 60, icon: '🏃' },
+];
+
+/* ── Default State ── */
+const DEFAULT_STATE = {
+  level: 1,
+  xp: 0,
+  statPoints: 0,
+  stats: { strength: 1, agility: 1, stamina: 1 },
+  questProgress: {},    // { questId: completedAmount }
+  questXpClaimed: {},   // { questId: true/false }
+  log: [],
+  lastResetDate: '',    // YYYY-MM-DD
+};
+
+/* ================================================================
+   STATE MANAGEMENT
+================================================================ */
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('hunterState');
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function saveState() {
+  localStorage.setItem('hunterState', JSON.stringify(state));
+}
+
+/* ── Daily auto-reset ── */
+function checkDailyReset() {
+  const today = getTodayStr();
+  if (state.lastResetDate !== today) {
+    state.questProgress  = {};
+    state.questXpClaimed = {};
+    state.lastResetDate  = today;
+    addLog('sys', 'New day detected — daily quests have been reset.', '');
+    saveState();
+  }
+}
+
+function getTodayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+/* ================================================================
+   XP & LEVELLING
+================================================================ */
+function xpForLevel(lvl) {
+  // XP required to go from lvl to lvl+1
+  return Math.floor(XP_BASE * Math.pow(XP_SCALE, lvl - 1));
+}
+
+function addXP(amount, source) {
+  state.xp += amount;
+  addLog('xp', `XP gained from ${source}`, `+${amount} XP`);
+  // Check for level-ups (could level multiple times)
+  let levelled = false;
+  let newLevel  = state.level;
+  while (state.xp >= xpForLevel(state.level)) {
+    state.xp   -= xpForLevel(state.level);
+    state.level += 1;
+    state.statPoints += SP_PER_LEVEL;
+    newLevel = state.level;
+    levelled = true;
+    addLog('lvl', `Level Up! Now Level ${state.level}`, `+${SP_PER_LEVEL} SP`);
+  }
+  saveState();
+  renderProfile();
+  renderStats();
+  if (levelled) triggerLevelUp(newLevel);
+}
+
+/* ================================================================
+   QUEST LOGIC
+================================================================ */
+function getProgress(id)   { return state.questProgress[id]   || 0; }
+function isClaimed(id)     { return state.questXpClaimed[id]  || false; }
+
+function setProgress(id, value, target, xp, name) {
+  const clamped = Math.max(0, Math.min(target, value));
+  const wasDone = getProgress(id) >= target;
+  state.questProgress[id] = clamped;
+
+  if (clamped >= target && !wasDone && !isClaimed(id)) {
+    // Quest just completed — award XP
+    state.questXpClaimed[id] = true;
+    saveState();
+    addXP(xp, name);   // triggers save + render inside
+  } else {
+    // Undo completion if reps dropped below target
+    if (clamped < target && isClaimed(id)) {
+      state.questXpClaimed[id] = false;
+      state.xp = Math.max(0, state.xp - xp);
+      addLog('xp', `Progress undone for ${name}`, `-${xp} XP`);
+    }
+    saveState();
+    renderProfile();
+  }
+  renderQuests();
+}
+
+/* ================================================================
+   STAT POINTS
+================================================================ */
+function adjustStat(stat, delta) {
+  const cur = state.stats[stat];
+  const next = cur + delta;
+  if (next < 1 || next > STAT_MAX) return;
+  if (delta > 0 && state.statPoints < 1) return;
+  if (delta < 0 && cur <= 1) return;
+  state.stats[stat] = next;
+  if (delta > 0) {
+    state.statPoints--;
+    addLog('stat', `Allocated 1 point to ${stat}`, `${stat.charAt(0).toUpperCase()+stat.slice(1)} → ${next}`);
+  } else {
+    state.statPoints++;
+    addLog('stat', `Removed 1 point from ${stat}`, `${stat.charAt(0).toUpperCase()+stat.slice(1)} → ${next}`);
+  }
+  saveState();
+  renderProfile();
+  renderStats();
+}
+
+/* ================================================================
+   LOGGING
+================================================================ */
+function addLog(type, msg, val) {
+  const now = new Date();
+  const ts  = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  state.log.unshift({ type, msg, val, ts });
+  if (state.log.length > 50) state.log.pop();
+  renderLog();
+}
+
+/* ================================================================
+   LEVEL-UP MODAL & PARTICLES
+================================================================ */
+function triggerLevelUp(newLevel) {
+  const modal = document.getElementById('levelup-modal');
+  document.getElementById('modal-level-num').textContent = newLevel;
+  document.getElementById('modal-sp').textContent        = `+${SP_PER_LEVEL}`;
+  modal.classList.add('active');
+  launchParticles();
+}
+
+document.getElementById('modal-close-btn').addEventListener('click', () => {
+  document.getElementById('levelup-modal').classList.remove('active');
+  stopParticles();
+});
+document.getElementById('modal-backdrop').addEventListener('click', () => {
+  document.getElementById('levelup-modal').classList.remove('active');
+  stopParticles();
+});
+
+/* ── Particle system ── */
+let particleAnimId = null;
+const canvas = document.getElementById('particle-canvas');
+const ctx    = canvas.getContext('2d');
+let particles = [];
+
+function launchParticles() {
+  canvas.style.display = 'block';
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  particles = [];
+  const cols = ['#00c8ff','#ffffff','#ffd060','#9b5de5','#00ff99'];
+  for (let i = 0; i < 120; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height * 0.5,
+      vx: (Math.random() - 0.5) * 3,
+      vy: Math.random() * -4 - 1,
+      size: Math.random() * 4 + 1,
+      color: cols[Math.floor(Math.random() * cols.length)],
+      life: 1,
+      decay: Math.random() * 0.01 + 0.008,
+    });
+  }
+  animateParticles();
+  setTimeout(stopParticles, 4000);
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x    += p.vx;
+    p.y    += p.vy;
+    p.vy   += 0.06; // gravity
+    p.life -= p.decay;
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle   = p.color;
+    ctx.shadowBlur  = 8;
+    ctx.shadowColor = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  particles = particles.filter(p => p.life > 0);
+  if (particles.length > 0) particleAnimId = requestAnimationFrame(animateParticles);
+  else stopParticles();
+}
+
+function stopParticles() {
+  if (particleAnimId) { cancelAnimationFrame(particleAnimId); particleAnimId = null; }
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  canvas.style.display = 'none';
+}
+
+/* ================================================================
+   RENDER FUNCTIONS
+================================================================ */
+
+/* ── Profile ── */
+function renderProfile() {
+  const lvl       = state.level;
+  const xp        = state.xp;
+  const needed    = xpForLevel(lvl);
+  const pct       = Math.min(100, (xp / needed) * 100);
+  const circumf   = 2 * Math.PI * 40; // r=40
+
+  // Level display
+  document.getElementById('level-display').textContent  = lvl;
+  document.getElementById('avatar-level').textContent   = lvl;
+  document.getElementById('xp-current').textContent     = xp;
+  document.getElementById('xp-needed').textContent      = needed;
+  document.getElementById('xp-bar').style.width         = pct + '%';
+  document.getElementById('sp-display').textContent     = state.statPoints;
+  document.getElementById('sp-left-label').textContent  = `${state.statPoints} pts left`;
+
+  // Ring
+  const ring = document.getElementById('xp-ring');
+  ring.style.strokeDashoffset = circumf - (pct / 100) * circumf;
+
+  // Rank
+  const rank = RANKS.find(r => lvl >= r.min && lvl <= r.max) || RANKS[RANKS.length - 1];
+  document.getElementById('profile-rank').textContent = rank.name;
+}
+
+/* ── Stats ── */
+function renderStats() {
+  const stats = [
+    { id: 'strength', barId: 'str-bar', valId: 'str-val', plusId: 'str-plus', minusId: 'str-minus' },
+    { id: 'agility',  barId: 'agi-bar', valId: 'agi-val', plusId: 'agi-plus', minusId: 'agi-minus' },
+    { id: 'stamina',  barId: 'sta-bar', valId: 'sta-val', plusId: 'sta-plus', minusId: 'sta-minus' },
+  ];
+
+  stats.forEach(s => {
+    const val = state.stats[s.id];
+    document.getElementById(s.valId).textContent     = val;
+    document.getElementById(s.barId).style.width     = Math.min(100, (val / STAT_BAR_MAX) * 100) + '%';
+    document.getElementById(s.plusId).disabled        = (state.statPoints < 1 || val >= STAT_MAX);
+    document.getElementById(s.minusId).disabled       = (val <= 1);
+  });
+}
+
+/* ── Quests ── */
+function renderQuests() {
+  const list      = document.getElementById('quest-list');
+  const banner    = document.getElementById('all-done-banner');
+  const countLbl  = document.getElementById('quest-count-label');
+  let completedN  = 0;
+
+  list.innerHTML = '';
+
+  QUEST_DEFS.forEach(q => {
+    const progress  = getProgress(q.id);
+    const done      = progress >= q.target;
+    const pct       = Math.min(100, (progress / q.target) * 100);
+    if (done) completedN++;
+
+    const item = document.createElement('div');
+    item.className = 'quest-item' + (done ? ' completed' : '');
+    item.dataset.id = q.id;
+
+    item.innerHTML = `
+      <div class="quest-top">
+        <div class="quest-checkbox ${done ? 'checked' : ''}" data-id="${q.id}" role="checkbox" aria-checked="${done}" tabindex="0"></div>
+        <div class="quest-info">
+          <div class="quest-name">${q.icon} ${q.name}</div>
+          <div class="quest-meta">TARGET: ${q.target} ${q.unit.toUpperCase()}</div>
+        </div>
+        <div class="quest-xp-badge">+${q.xp} XP</div>
+      </div>
+      <div class="quest-progress">
+        <div class="quest-track">
+          <div class="quest-track-fill" style="width:${pct}%"></div>
+        </div>
+        <div class="quest-input-group">
+          <input
+            class="quest-input"
+            type="number"
+            min="0"
+            max="${q.target}"
+            value="${progress}"
+            data-id="${q.id}"
+            data-target="${q.target}"
+            data-xp="${q.xp}"
+            data-name="${q.name}"
+            aria-label="${q.name} progress"
+          />
+          <span class="quest-input-sep">/</span>
+          <span class="quest-target">${q.target}</span>
+        </div>
+      </div>
+    `;
+    list.appendChild(item);
+  });
+
+  // Checkbox click → toggle full/zero
+  list.querySelectorAll('.quest-checkbox').forEach(cb => {
+    const handler = () => {
+      const id   = cb.dataset.id;
+      const def  = QUEST_DEFS.find(q => q.id === id);
+      const cur  = getProgress(id);
+      const next = cur >= def.target ? 0 : def.target;
+      setProgress(id, next, def.target, def.xp, def.name);
+    };
+    cb.addEventListener('click', handler);
+    cb.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handler(); } });
+  });
+
+  // Input change → set exact value
+  list.querySelectorAll('.quest-input').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const id     = inp.dataset.id;
+      const target = parseInt(inp.dataset.target);
+      const xp     = parseInt(inp.dataset.xp);
+      const name   = inp.dataset.name;
+      const val    = parseInt(inp.value) || 0;
+      setProgress(id, val, target, xp, name);
+    });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+  });
+
+  // Counts
+  countLbl.textContent = `${completedN} / ${QUEST_DEFS.length}`;
+  banner.style.display = completedN === QUEST_DEFS.length ? 'block' : 'none';
+}
+
+/* ── Activity Log ── */
+function renderLog() {
+  const logEl  = document.getElementById('log-list');
+  const countEl = document.getElementById('log-count');
+  logEl.innerHTML = '';
+
+  state.log.forEach(entry => {
+    const div = document.createElement('div');
+    div.className = `log-entry ${entry.type}`;
+    div.innerHTML = `
+      <span class="log-time">${entry.ts}</span>
+      <span class="log-msg">${entry.msg}</span>
+      ${entry.val ? `<span class="log-val">${entry.val}</span>` : ''}
+    `;
+    logEl.appendChild(div);
+  });
+
+  countEl.textContent = `${state.log.length} entries`;
+}
+
+/* ================================================================
+   COUNTDOWN TIMER
+================================================================ */
+function updateCountdown() {
+  const now      = new Date();
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  let diff = Math.floor((midnight - now) / 1000);
+  const h  = Math.floor(diff / 3600);
+  diff    -= h * 3600;
+  const m  = Math.floor(diff / 60);
+  const s  = diff % 60;
+  document.getElementById('countdown-timer').textContent =
+    `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+/* ================================================================
+   STAT BUTTON WIRING
+================================================================ */
+const STAT_BTNS = [
+  { stat: 'strength', plus: 'str-plus', minus: 'str-minus' },
+  { stat: 'agility',  plus: 'agi-plus', minus: 'agi-minus' },
+  { stat: 'stamina',  plus: 'sta-plus', minus: 'sta-minus' },
+];
+STAT_BTNS.forEach(({ stat, plus, minus }) => {
+  document.getElementById(plus ).addEventListener('click', () => adjustStat(stat,  1));
+  document.getElementById(minus).addEventListener('click', () => adjustStat(stat, -1));
+});
+
+/* ================================================================
+   HEADER DATE & RESET
+================================================================ */
+function updateHeaderDate() {
+  const d     = new Date();
+  const days  = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const months= ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('header-date').textContent =
+    `${days[d.getDay()]} ${String(d.getDate()).padStart(2,'0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+document.getElementById('header-reset-btn').addEventListener('click', () => {
+  if (confirm('Reset today\'s quest progress? (Your level and stats are kept.)')) {
+    state.questProgress  = {};
+    state.questXpClaimed = {};
+    addLog('reset', 'Daily quest progress manually reset.', '');
+    saveState();
+    renderQuests();
+    renderProfile();
+  }
+});
+
+/* ================================================================
+   FULL RENDER (initial)
+================================================================ */
+function fullRender() {
+  renderProfile();
+  renderStats();
+  renderQuests();
+  renderLog();
+  updateHeaderDate();
+  updateCountdown();
+}
+
+/* ================================================================
+   BOOT
+================================================================ */
+checkDailyReset();
+fullRender();
+setInterval(updateCountdown, 1000);
+setInterval(checkDailyReset,  60 * 1000); // check every minute
+</script>
+</body>
+</html>
